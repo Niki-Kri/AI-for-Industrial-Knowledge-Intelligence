@@ -91,6 +91,24 @@ When experienced engineers retire, their knowledge shouldn't leave with them. Th
 
 ---
 
+##  Datasets & Reference Sources
+
+This project uses publicly available datasets and industry references for analysis and validation.
+
+### Datasets
+- **AI4I 2020 Predictive Maintenance Dataset (UCI Repository)**  
+  https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
+
+- **NASA C-MAPSS Turbofan Engine Dataset (Kaggle)**  
+  https://www.kaggle.com/datasets/behrad3d/nasa-cmaps
+
+### Industry Standards / Documents
+- **OISD Standards (Oil Industry Safety Directorate)**  
+  https://www.oisd.gov.in/en-in/oisd-standards-list
+
+- **Factories Act, 1948 (Government of India)**  
+  https://www.labour.gov.in/sites/default/files/TheFactoriesAct1948.pdf
+
 ## Implementation Roadmap
 
 ### Phase 1 — Foundation (Weeks 1–4)
