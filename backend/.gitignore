@@ -1,0 +1,36 @@
+# Environments
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+
+# Local storage (vector DB, uploads) — regenerated at runtime, don't commit
+storage/
+data/processed/
+
+# OS/editor
+.DS_Store
+.vscode/
+*.log
+
+# Environments
+env/
+venv/
+.env/
+anaconda3/
+anaconda_projects/
+
+# Large data and models
+data/
+*.csv
+*.joblib
+*.h5
+*.model
+
+# Cache
+__pycache__/
+.ipynb_checkpoints/

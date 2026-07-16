@@ -1,0 +1,15 @@
+# Ignore ONLY the massive raw datasets, keep small data files
+data/raw/
+
+# Ignore ONLY the virtual environments, keep the rest of the backend code
+backend/venv/
+venv/
+env/
+
+# Ignore sensitive environment variables
+backend/.env
+.env
+
+# Ignore Python cache
+__pycache__/
+.ipynb_checkpoints/
