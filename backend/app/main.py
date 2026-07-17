@@ -86,7 +86,11 @@ def root() -> dict:
 # ---------------------------------------------------------------------------
 # Routers (added incrementally as we build each subsystem)
 # ---------------------------------------------------------------------------
-# Example of what will be added in upcoming files:
+from app.routers import rul  # noqa: E402  (import after app/settings setup, matches existing style)
+
+app.include_router(rul.router, prefix="/api/rul", tags=["RUL Prediction"])
+
+# Still to come, added the same way as above once each is built:
 #
 #   from app.routers import ingestion, copilot, assets, rca
 #   app.include_router(ingestion.router, prefix="/api/ingestion", tags=["Ingestion"])

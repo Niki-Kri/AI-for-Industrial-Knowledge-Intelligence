@@ -453,6 +453,7 @@
                             <div class="p-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
                                 <h2 class="font-display text-xs font-bold text-on-surface tracking-widest uppercase">ASSET HEALTH OVERVIEW</h2>
                                 <div class="flex gap-4">
+                                    <span id="backend-connection-status" class="font-display text-[10px] text-on-surface-variant font-bold uppercase">● CONNECTING...</span>
                                     <span class="font-display text-[10px] text-green-600 font-bold uppercase">● OPERATIONAL: 124</span>
                                     <span class="font-display text-[10px] text-primary font-bold uppercase">● WARNING: 12</span>
                                     <span class="font-display text-[10px] text-error font-bold uppercase">● CRITICAL: 2</span>
@@ -467,6 +468,7 @@
                                             <th class="p-3 font-display text-xs font-bold text-on-surface-variant uppercase tracking-wider">Category</th>
                                             <th class="p-3 font-display text-xs font-bold text-on-surface-variant uppercase tracking-wider text-right">Pressure (Bar)</th>
                                             <th class="p-3 font-display text-xs font-bold text-on-surface-variant uppercase tracking-wider text-right">Temp (°C)</th>
+                                            <th class="p-3 font-display text-xs font-bold text-on-surface-variant uppercase tracking-wider text-right">Predicted RUL</th>
                                             <th class="p-3 font-display text-xs font-bold text-on-surface-variant uppercase tracking-wider">Health Status</th>
                                             <th class="p-3 font-display text-xs font-bold text-on-surface-variant uppercase tracking-wider text-center">Action</th>
                                         </tr>
@@ -477,6 +479,7 @@
                                             <td class="p-3 text-on-surface-variant">Centrifugal</td>
                                             <td class="p-3 text-right font-medium">12.44</td>
                                             <td class="p-3 text-right font-medium">84.5</td>
+                                            <td id="rul-cell-PUMP-702-AB" class="p-3 text-right font-medium text-on-surface-variant">—</td>
                                             <td class="p-3">
                                                 <span class="px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-bold border border-primary/30 rounded-full">WARNING</span>
                                             </td>
@@ -491,6 +494,7 @@
                                             <td class="p-3 text-on-surface-variant">Gas Turbine</td>
                                             <td class="p-3 text-right font-medium">4.12</td>
                                             <td class="p-3 text-right font-medium">1042.0</td>
+                                            <td id="rul-cell-TRB-X10-MAIN" class="p-3 text-right font-medium text-on-surface-variant">—</td>
                                             <td class="p-3">
                                                 <span class="px-2 py-0.5 bg-green-600/10 text-green-600 text-[10px] font-bold border border-green-600/30 rounded-full">OPTIMAL</span>
                                             </td>
@@ -505,6 +509,7 @@
                                             <td class="p-3 text-on-surface-variant">Solenoid</td>
                                             <td class="p-3 text-right font-medium">0.01</td>
                                             <td class="p-3 text-right font-medium">22.4</td>
+                                            <td id="rul-cell-VALVE-SV-44" class="p-3 text-right font-medium text-on-surface-variant">—</td>
                                             <td class="p-3">
                                                 <span class="px-2 py-0.5 bg-error/10 text-error text-[10px] font-bold border border-error/30 rounded-full">CRITICAL</span>
                                             </td>
@@ -519,6 +524,7 @@
                                             <td class="p-3 text-on-surface-variant">Air Comp</td>
                                             <td class="p-3 text-right font-medium">8.92</td>
                                             <td class="p-3 text-right font-medium">45.2</td>
+                                            <td id="rul-cell-COMP-L9-UNIT" class="p-3 text-right font-medium text-on-surface-variant">—</td>
                                             <td class="p-3">
                                                 <span class="px-2 py-0.5 bg-green-600/10 text-green-600 text-[10px] font-bold border border-green-600/30 rounded-full">OPTIMAL</span>
                                             </td>
@@ -533,6 +539,7 @@
                                             <td class="p-3 text-on-surface-variant">Exchanger</td>
                                             <td class="p-3 text-right font-medium">2.20</td>
                                             <td class="p-3 text-right font-medium">188.0</td>
+                                            <td id="rul-cell-HX-014-HEAT" class="p-3 text-right font-medium text-on-surface-variant">—</td>
                                             <td class="p-3">
                                                 <span class="px-2 py-0.5 bg-green-600/10 text-green-600 text-[10px] font-bold border border-green-600/30 rounded-full">OPTIMAL</span>
                                             </td>
@@ -1496,6 +1503,128 @@
         let audioContext = null;
         let alarmOscillator = null;
 
+        // ================= BACKEND CONNECTION =================
+        // The FastAPI backend (see backend/app/main.py) serves the trained
+        // CMAPSS RUL model at this base URL. Change API_BASE_URL if your
+        // server runs on a different host/port.
+        const API_BASE_URL = 'http://localhost:8000';
+
+        // Demo asset -> CMAPSS sensor reading mapping. In a production
+        // system these readings would come from a live SCADA/telemetry
+        // feed rather than being hardcoded here; this fixed set lets the
+        // dashboard demonstrate a real model call end-to-end using the
+        // FD001 feature schema the backend expects (see
+        // app/models/rul_schemas.py -> SensorReading).
+        const ASSET_SENSOR_PROFILES = {
+            'PUMP-702-AB': {
+                op_setting_1: 0.0023, op_setting_2: 0.0003, op_setting_3: 100.0,
+                sensor_1: 518.67, sensor_2: 642.13, sensor_3: 1591.82, sensor_4: 1400.6,
+                sensor_5: 14.62, sensor_6: 21.61, sensor_7: 553.36, sensor_8: 2388.06,
+                sensor_9: 9046.19, sensor_10: 1.3, sensor_11: 47.47, sensor_12: 521.66,
+                sensor_13: 2388.02, sensor_14: 8138.62, sensor_15: 8.4195, sensor_16: 0.03,
+                sensor_17: 392.0, sensor_18: 2388.0, sensor_19: 100.0, sensor_20: 39.06,
+                sensor_21: 23.419
+            },
+            'TRB-X10-MAIN': {
+                op_setting_1: 0.0018, op_setting_2: 0.0002, op_setting_3: 100.0,
+                sensor_1: 518.67, sensor_2: 642.35, sensor_3: 1588.45, sensor_4: 1395.2,
+                sensor_5: 14.62, sensor_6: 21.61, sensor_7: 554.1, sensor_8: 2388.05,
+                sensor_9: 9044.85, sensor_10: 1.3, sensor_11: 47.2, sensor_12: 522.1,
+                sensor_13: 2388.03, sensor_14: 8135.9, sensor_15: 8.401, sensor_16: 0.03,
+                sensor_17: 391.0, sensor_18: 2388.0, sensor_19: 100.0, sensor_20: 39.12,
+                sensor_21: 23.38
+            },
+            'VALVE-SV-44': {
+                op_setting_1: 0.0031, op_setting_2: 0.0004, op_setting_3: 100.0,
+                sensor_1: 518.67, sensor_2: 644.98, sensor_3: 1603.77, sensor_4: 1428.9,
+                sensor_5: 14.62, sensor_6: 21.61, sensor_7: 549.02, sensor_8: 2388.09,
+                sensor_9: 9052.34, sensor_10: 1.3, sensor_11: 48.61, sensor_12: 518.4,
+                sensor_13: 2388.06, sensor_14: 8148.7, sensor_15: 8.452, sensor_16: 0.03,
+                sensor_17: 394.0, sensor_18: 2388.0, sensor_19: 100.0, sensor_20: 38.72,
+                sensor_21: 23.51
+            },
+            'COMP-L9-UNIT': {
+                op_setting_1: 0.0015, op_setting_2: 0.0002, op_setting_3: 100.0,
+                sensor_1: 518.67, sensor_2: 641.5, sensor_3: 1585.1, sensor_4: 1388.4,
+                sensor_5: 14.62, sensor_6: 21.61, sensor_7: 555.8, sensor_8: 2388.03,
+                sensor_9: 9042.1, sensor_10: 1.3, sensor_11: 46.8, sensor_12: 523.5,
+                sensor_13: 2388.01, sensor_14: 8130.2, sensor_15: 8.385, sensor_16: 0.03,
+                sensor_17: 390.0, sensor_18: 2388.0, sensor_19: 100.0, sensor_20: 39.4,
+                sensor_21: 23.29
+            },
+            'HX-014-HEAT': {
+                op_setting_1: 0.0020, op_setting_2: 0.0003, op_setting_3: 100.0,
+                sensor_1: 518.67, sensor_2: 642.8, sensor_3: 1593.6, sensor_4: 1404.1,
+                sensor_5: 14.62, sensor_6: 21.61, sensor_7: 552.7, sensor_8: 2388.06,
+                sensor_9: 9047.5, sensor_10: 1.3, sensor_11: 47.6, sensor_12: 521.0,
+                sensor_13: 2388.02, sensor_14: 8140.1, sensor_15: 8.425, sensor_16: 0.03,
+                sensor_17: 392.5, sensor_18: 2388.0, sensor_19: 100.0, sensor_20: 39.0,
+                sensor_21: 23.44
+            }
+        };
+
+        // Populate the Asset Health Overview table's "Predicted RUL" column
+        // by calling the real FastAPI /api/rul/predict/batch endpoint. Runs
+        // once on page load (see DOMContentLoaded handler at the bottom of
+        // this script) and can be re-triggered via refreshAssetPredictions().
+        async function refreshAssetPredictions() {
+            const statusEl = document.getElementById('backend-connection-status');
+            const assetIds = Object.keys(ASSET_SENSOR_PROFILES);
+
+            const requestBody = {
+                items: assetIds.map(id => ({
+                    engine_id: id,
+                    readings: ASSET_SENSOR_PROFILES[id]
+                }))
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/rul/predict/batch`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server responded with status ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                data.results.forEach(result => {
+                    const cell = document.getElementById(`rul-cell-${result.engine_id}`);
+                    if (cell) {
+                        cell.textContent = `${Math.round(result.predicted_rul)} cycles`;
+                        cell.classList.remove('text-on-surface-variant');
+                        cell.classList.add('text-on-surface');
+                    }
+                });
+
+                if (statusEl) {
+                    statusEl.textContent = '● BACKEND CONNECTED';
+                    statusEl.className = 'font-display text-[10px] text-green-600 font-bold uppercase';
+                }
+                logSystemEvent('RUL predictions refreshed from backend model.');
+            } catch (error) {
+                // Backend not running, CORS misconfigured, or model not
+                // trained yet — fail visibly in the UI rather than silently,
+                // so it's obvious this needs the FastAPI server running.
+                assetIds.forEach(id => {
+                    const cell = document.getElementById(`rul-cell-${id}`);
+                    if (cell) {
+                        cell.textContent = 'Offline';
+                        cell.classList.add('text-outline-variant', 'italic');
+                    }
+                });
+                if (statusEl) {
+                    statusEl.textContent = '● BACKEND OFFLINE';
+                    statusEl.className = 'font-display text-[10px] text-error font-bold uppercase tooltip';
+                    statusEl.setAttribute('data-tooltip', `Could not reach ${API_BASE_URL} — is the FastAPI server running?`);
+                }
+                console.error('RUL prediction fetch failed:', error);
+            }
+        }
+
         // View Router Controller
         function switchView(viewId) {
             // Hide all views
@@ -2247,6 +2376,11 @@
             } else {
                 switchView('dashboard');
             }
+
+            // Fetch real RUL predictions from the FastAPI backend and
+            // populate the Asset Health Overview table. Requires the
+            // backend server to be running (see backend/README.md).
+            refreshAssetPredictions();
         });
 
     </script>

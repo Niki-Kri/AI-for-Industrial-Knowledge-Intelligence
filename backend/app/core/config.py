@@ -62,6 +62,13 @@ class Settings(BaseSettings):
     vector_store_dir: Path = BACKEND_ROOT / "storage" / "vector_store"
     uploads_dir: Path = BACKEND_ROOT / "storage" / "uploads"
 
+    # -- Trained models ---------------------------------------------------------
+    # Points at the project-root models/ folder produced by the training
+    # scripts in notebooks/ (e.g. cmapss_fd001_rf_baseline.py). Kept as the
+    # single source of truth rather than copying model files into backend/,
+    # so retraining and serving always use the same file with no manual sync.
+    models_dir: Path = PROJECT_ROOT / "models"
+
     # -- Local LLM (Ollama) ---------------------------------------------------
     # Install Ollama from https://ollama.com, then:
     #   ollama pull llama3.1
