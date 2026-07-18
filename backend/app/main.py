@@ -31,7 +31,6 @@ RCA routers will be added in later files as we build them.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -90,9 +89,6 @@ def root() -> dict:
 from app.routers import rul  # noqa: E402  (import after app/settings setup, matches existing style)
 
 app.include_router(rul.router, prefix="/api/rul", tags=["RUL Prediction"])
-
-from app.routers import ingestion
-app.include_router(ingestion.router, prefix="/api/ingestion", tags=["Ingestion"])
 
 # Still to come, added the same way as above once each is built:
 #
