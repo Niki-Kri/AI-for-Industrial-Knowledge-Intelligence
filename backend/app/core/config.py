@@ -73,8 +73,9 @@ class Settings(BaseSettings):
     # Install Ollama from https://ollama.com, then:
     #   ollama pull llama3.1
     # Ollama serves a local REST API by default at this URL — no API key needed.
-    ollama_base_url: str = "http://localhost:11434"
-    ollama_model: str = "llama3.1"
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "qwen2.5:7b"
+    
 
     # -- Embeddings (local, free — no API key needed) -------------------------
     # sentence-transformers downloads this model once (~80MB) on first use.

@@ -97,6 +97,9 @@ app.include_router(ingestion.router, prefix="/api/ingestion", tags=["Ingestion"]
 from app.routers import embedding
 app.include_router(embedding.router, prefix="/api/embedding", tags=["Embedding"])
 
+from app.routers import copilot
+app.include_router(copilot.router, prefix="/api/copilot", tags=["Copilot"])
+
 # Still to come, added the same way as above once each is built:
 #
 #   from app.routers import ingestion, copilot, assets, rca
