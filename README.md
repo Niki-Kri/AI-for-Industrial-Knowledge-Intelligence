@@ -2,38 +2,84 @@
 
 > *Because the answer already exists somewhere in your organisation. You just can't find it.*
 
----
-
-## What Problem Are We Solving?
-
-Walk into any large plant or industrial facility and ask a maintenance engineer where to find the failure history of a specific pump. Chances are, they'll open four different systems, dig through email threads, and still end up calling a colleague who might remember something. That colleague might retire next year.
-
-This is the real problem. Not that data doesn't exist — it does, in abundance. Engineering drawings, maintenance work orders, inspection reports, operating procedures, safety manuals, audit records — they're all there. Just scattered across 7 to 12 disconnected systems, in formats that don't talk to each other.
-
-**IndustrialMind** is built to fix that. It's an AI platform that pulls all of this knowledge together, makes it searchable and conversational, and puts it in the hands of the person who needs it — whether that's a field technician on a mobile device or an engineer running root cause analysis at 2 AM.
+![Status](https://img.shields.io/badge/status-hackathon%20prototype-orange)
+![Backend](https://img.shields.io/badge/backend-FastAPI-009688)
+![Frontend](https://img.shields.io/badge/frontend-HTML%20%2F%20TailwindCSS-38BDF8)
+![LLM](https://img.shields.io/badge/LLM-Ollama%20(local)-9333EA)
+![License](https://img.shields.io/badge/hackathon-ET%20AI%20Hackathon%202026-black)
 
 ---
 
-## What This Platform Can Do
+## About
 
-### 1. Ingest Anything, Understand Everything
-Feed it PDFs, scanned forms, P&IDs, spreadsheets, email archives, even handwritten inspection sheets. The system processes them all, extracts meaningful entities (equipment tags, process parameters, dates, personnel, regulatory references), and builds a unified knowledge graph that keeps track of how everything connects.
+**IndustrialMind (IndusIntel)** is an AI platform that unifies scattered industrial knowledge — maintenance logs, safety incident reports, inspection sheets, and OEM sensor data — into one searchable, conversational system.
 
-No more silos. If a maintenance record references a specific valve that also appears in a safety procedure that was last updated after an incident three years ago — the system knows that relationship exists.
+Instead of a maintenance engineer digging through 7–12 disconnected systems to answer a simple question, IndusIntel lets them **ask in plain language and get a cited answer**, while also:
+- Predicting **Remaining Useful Life (RUL)** of equipment from sensor data (trained on NASA C-MAPSS turbofan data)
+- Powering an **Expert Copilot** that retrieves relevant document chunks and answers using a local LLM (Ollama) — fully offline, no paid API keys
+- Ingesting real documents (PDFs, CSVs) — e.g. safety incident logs — into a searchable vector index
 
-### 2. Ask It Like You'd Ask a Senior Engineer
-Field technicians and engineers can query the system in plain language — typed or spoken. "What's the failure history of HX-204?" or "What does the operating procedure say about startup after a cold shutdown?" The system responds with a precise, cited answer, pointing directly to the source document.
+Built for **ET AI Hackathon 2026 — Problem Statement 8: AI for Industrial Knowledge Intelligence**.
 
-It's designed to work on mobile, because that's where the questions actually get asked — on the floor, not at a desk.
+---
 
-### 3. Predict Maintenance Before Things Break
-By connecting work order history, OEM manuals, real-time sensor data, and failure records, the system surfaces patterns that no single person could hold in their head. It generates predictive maintenance recommendations and supports root cause analysis — helping teams understand not just *what* broke, but *why*, and what to watch for next time.
+## Repository Structure
 
-### 4. Stay Compliant Without the Scramble
-The platform continuously maps regulatory requirements — Factory Act, OISD, PESO, environmental norms — against current procedures and inspection records. When there's a gap, it flags it early. When an audit is coming, it auto-generates the compliance evidence package instead of making someone spend a week pulling documents together.
+```
+AI-for-Industrial-Knowledge-Intelligence/
+├── backend/                        FastAPI backend (the real, working service)
+│   ├── app/
+│   │   ├── main.py                 FastAPI app factory — CORS, routers, /health
+│   │   ├── core/
+│   │   │   └── config.py           Centralized settings, loaded from .env
+│   │   ├── routers/                API endpoints
+│   │   │   ├── rul.py              RUL prediction endpoints
+│   │   │   ├── ingestion.py        Document upload & batch ingestion
+│   │   │   ├── embedding.py        Embedding + semantic search over ChromaDB
+│   │   │   └── copilot.py          RAG-based Expert Copilot (POST /api/copilot/ask)
+│   │   ├── services/                Business logic behind each router
+│   │   ├── models/                  Pydantic request/response schemas
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── README.md                   Backend-specific setup guide
+│
+├── Frontend/
+│   └── index.html                  IndusIntel UI (Tailwind CSS) — dashboard, Copilot
+│                                    chat, RUL views; calls the FastAPI backend
+│
+├── notebooks/
+│   ├── cmapss_fd001_eda.py         Exploratory data analysis on C-MAPSS FD001
+│   ├── cmapss_fd001_rf_baseline.py Trains the Random Forest RUL baseline model
+│   └── outputs/                    Generated EDA & model evaluation plots
+│
+├── models/
+│   └── cmapss_fd001_rf_baseline.pkl   Trained RUL model, served by backend/app/routers/rul.py
+│
+├── data/
+│   └── processed/
+│       ├── cmapss_fd001_train_labeled.csv         Labeled training data for the RUL model
+│       └── ingested_chunks/
+│           └── safety_incident/
+│               └── January2015toOctober2025.json  Chunked safety incident data (ingestion output)
+│
+└── README.md                       You are here
+```
 
-### 5. Preserve Institutional Knowledge
-When experienced engineers retire, their knowledge shouldn't leave with them. The platform captures operational know-how embedded in historical decisions, incident reports, and near-miss records — and makes it available to everyone who comes after.
+---
+
+## What This Platform Can Do (Today vs. Planned)
+
+| Capability | Status | Where it lives |
+|---|---|---|
+| **RUL Prediction** — predict Remaining Useful Life of turbofan-style equipment from sensor readings | ✅ Working | `backend/app/routers/rul.py`, model in `models/` |
+| **Document Ingestion** — upload/batch-ingest PDFs & CSVs into chunked JSON | ✅ Working | `backend/app/routers/ingestion.py` → `data/processed/ingested_chunks/` |
+| **Semantic Search / Embeddings** — embed ingested chunks into ChromaDB, run similarity search | ✅ Working | `backend/app/routers/embedding.py` |
+| **Expert Copilot (RAG chat)** — ask a question, get a cited answer from a local LLM (Ollama) | ✅ Working | `backend/app/routers/copilot.py` |
+| **Frontend Dashboard** — Copilot chat, asset views, upload UI | ✅ Working (static HTML/Tailwind) | `Frontend/index.html` |
+| Knowledge Graph (equipment ↔ procedures ↔ incidents ↔ regulations) | 🔲 Planned | — |
+| Compliance gap detection (OISD, Factories Act) | 🔲 Planned | — |
+| P&ID computer-vision parsing | 🔲 Planned | — |
+| Mobile / offline field app | 🔲 Planned | — |
 
 ---
 
@@ -42,108 +88,161 @@ When experienced engineers retire, their knowledge shouldn't leave with them. Th
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                        DATA SOURCES                         │
-│  PDFs · P&IDs · Scanned Forms · Spreadsheets · Email · ERP │
+│   C-MAPSS sensor data · Safety incident logs · PDFs/CSVs    │
 └──────────────────────────┬──────────────────────────────────┘
-                           │
-                           ▼
+                            │
+                            ▼
 ┌─────────────────────────────────────────────────────────────┐
-│              INGESTION & PROCESSING LAYER                   │
-│   OCR · Document Intelligence · Computer Vision (P&IDs)     │
-│   Entity Extraction · Chunking · Embedding                  │
+│              INGESTION LAYER  (backend/app/routers/ingestion.py)
+│   PDF/CSV parsing (pdfplumber, pypdf, pandas) → chunking     │
+│   Output: data/processed/ingested_chunks/<doc_type>/*.json  │
 └──────────────────────────┬──────────────────────────────────┘
-                           │
-                           ▼
+                            │
+                            ▼
 ┌─────────────────────────────────────────────────────────────┐
-│               KNOWLEDGE GRAPH & VECTOR STORE                │
-│   Equipment → Procedures → Incidents → Regulations          │
-│   Neo4j (or equivalent) + Pinecone / pgvector               │
+│         EMBEDDING + VECTOR STORE  (routers/embedding.py)     │
+│   sentence-transformers (all-MiniLM-L6-v2) + ChromaDB        │
 └──────────────────────────┬──────────────────────────────────┘
-                           │
-                           ▼
+                            │
+                            ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                     AGENT LAYER (RAG)                       │
-│   Expert Knowledge Copilot                                  │
-│   Maintenance Intelligence & RCA Agent                      │
-│   Compliance Intelligence Agent                             │
-│   Lessons Learned & Failure Pattern Agent                   │
+│            EXPERT COPILOT — RAG  (routers/copilot.py)        │
+│   Retrieves top-k chunks → local LLM via Ollama generates    │
+│   a grounded, cited answer                                   │
 └──────────────────────────┬──────────────────────────────────┘
-                           │
-                           ▼
+                            │
+                            ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                     USER INTERFACES                         │
-│   Web Dashboard · Mobile App (Field Technicians)            │
-│   API Integrations · QMS / CMMS Connectors                  │
+│               RUL PREDICTION  (routers/rul.py)                │
+│   RandomForest model trained on C-MAPSS FD001                │
+│   (see notebooks/cmapss_fd001_rf_baseline.py)                 │
+└──────────────────────────┬──────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                     USER INTERFACE                           │
+│         Frontend/index.html — dashboard + Copilot chat       │
 └─────────────────────────────────────────────────────────────┘
 ```
 
 ### Core Technology Stack
 
-| Layer | Technology |
-|---|---|
-| Document Ingestion | Apache Tika, AWS Textract, custom OCR |
-| Vector Search | pgvector / Pinecone / Weaviate |
-| Knowledge Graph | Neo4j |
-| LLM / RAG Engine | Claude / GPT-4 via API + LangChain / LlamaIndex |
-| P&ID Parsing | Computer Vision (YOLO / LayoutLM) |
-| Backend | Python (FastAPI) |
-| Frontend | React (Web) + React Native (Mobile) |
-| Deployment | Docker + Kubernetes (cloud-agnostic) |
+| Layer | Technology | Notes |
+|---|---|---|
+| Backend API | FastAPI (Python) | `backend/app/main.py` |
+| Document parsing | pypdf, pdfplumber, python-docx, openpyxl, pandas | `backend/requirements.txt` |
+| Embeddings | sentence-transformers (`all-MiniLM-L6-v2`) | Free, local, no API key |
+| Vector store | ChromaDB | Local, file-based |
+| LLM / RAG generation | Ollama (local, e.g. `qwen2.5:7b` / `llama3.1`) | No paid API keys required |
+| RUL model | scikit-learn RandomForest | Trained in `notebooks/cmapss_fd001_rf_baseline.py` |
+| Frontend | HTML + Tailwind CSS (CDN) | `Frontend/index.html` |
+| Config | pydantic-settings via `.env` | `backend/app/core/config.py` |
 
 ---
 
-##  Datasets & Reference Sources
+## Datasets & Reference Sources
 
-This project uses publicly available datasets and industry references for analysis and validation.
+| Dataset | Source | Used For | Status in this repo |
+|---|---|---|---|
+| **NASA C-MAPSS FD001** (Turbofan Engine Degradation) | [Kaggle](https://www.kaggle.com/datasets/behrad3d/nasa-cmaps) | Training the RUL prediction model | ✅ Processed — `data/processed/cmapss_fd001_train_labeled.csv`, model in `models/cmapss_fd001_rf_baseline.pkl` |
+| **Safety Incident Records (Jan 2015 – Oct 2025)** | Internal / sample corpus | Document ingestion → RAG Copilot | ✅ Ingested — `data/processed/ingested_chunks/safety_incident/January2015toOctober2025.json` |
+| **AI4I 2020 Predictive Maintenance Dataset** | [UCI Repository](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset) | Failure classification | 🔲 Planned |
+| **OISD Standards** (Oil Industry Safety Directorate) | [oisd.gov.in](https://www.oisd.gov.in/en-in/oisd-standards-list) | Compliance mapping | 🔲 Reference only |
+| **Factories Act, 1948** (Government of India) | [labour.gov.in](https://www.labour.gov.in/sites/default/files/TheFactoriesAct1948.pdf) | Compliance mapping | 🔲 Reference only |
 
-### Datasets
-- **AI4I 2020 Predictive Maintenance Dataset (UCI Repository)**  
-  https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
+### RUL Model — EDA & Evaluation (`notebooks/outputs/`)
 
-- **NASA C-MAPSS Turbofan Engine Dataset (Kaggle)**  
-  https://www.kaggle.com/datasets/behrad3d/nasa-cmaps
+Generated by `notebooks/cmapss_fd001_eda.py` and `notebooks/cmapss_fd001_rf_baseline.py`:
 
-### Industry Standards / Documents
-- **OISD Standards (Oil Industry Safety Directorate)**  
-  https://www.oisd.gov.in/en-in/oisd-standards-list
+| Plot | File |
+|---|---|
+| Engine lifetime distribution | `notebooks/outputs/01_lifetime_distribution.png` |
+| Sensor trends for a single engine | `notebooks/outputs/02_sensor_trends_single_engine.png` |
+| Sensor readings vs. RUL | `notebooks/outputs/03_sensor_vs_rul.png` |
+| Predicted vs. actual RUL | `notebooks/outputs/04_rul_predictions_vs_actual.png` |
+| Feature importance (Random Forest) | `notebooks/outputs/05_feature_importance.png` |
 
-- **Factories Act, 1948 (Government of India)**  
-  https://www.labour.gov.in/sites/default/files/TheFactoriesAct1948.pdf
+![Lifetime Distribution](notebooks/outputs/01_lifetime_distribution.png)
+![Sensor vs RUL](notebooks/outputs/03_sensor_vs_rul.png)
+![Predicted vs Actual RUL](notebooks/outputs/04_rul_predictions_vs_actual.png)
+![Feature Importance](notebooks/outputs/05_feature_importance.png)
+
+---
+
+## Getting Started
+
+### 1. Backend (FastAPI)
+
+```bash
+cd backend
+
+# Create and activate a virtual environment
+python -m venv venv
+source venv/bin/activate          # Windows: venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Create your local env file
+cp .env.example .env              # Windows: copy .env.example .env
+
+# Install Ollama (local LLM runtime) — https://ollama.com/download
+# then pull a model (downloads ~4-5GB once)
+ollama pull llama3.1
+
+# Run the server
+uvicorn app.main:app --reload --port 8000
+```
+
+Check it's alive:
+- `http://localhost:8000/health` → `{"status": "ok", ...}`
+- `http://localhost:8000/docs` → interactive Swagger UI for every endpoint (RUL, Ingestion, Embedding, Copilot)
+
+### 2. Frontend
+
+`Frontend/index.html` is a static Tailwind-based UI. Serve it with any static server and point it at the backend (CORS is open by default in `.env.example`):
+
+```bash
+cd Frontend
+python -m http.server 5500
+# open http://localhost:5500
+```
+
+### 3. Typical workflow end-to-end
+
+1. **Ingest** a document → `POST /api/ingestion/upload` or `/api/ingestion/ingest-directory`
+2. **Embed** the ingested chunks → `POST /api/embedding/build`
+3. **Ask** the Copilot a question → `POST /api/copilot/ask`
+4. **Predict RUL** for an asset → `POST /api/rul/predict` or `/api/rul/predict/batch`
+
+Full request/response schemas are available at `/docs` once the backend is running.
+
+---
 
 ## Implementation Roadmap
 
-### Phase 1 — Foundation (Weeks 1–4)
-- Set up document ingestion pipeline (PDFs, scanned docs, spreadsheets)
-- Build entity extraction and chunking logic
-- Establish vector store and basic RAG query interface
-- Deploy a working prototype with a sample document corpus
+### Phase 1 — Foundation ✅ (done for hackathon)
+- FastAPI scaffold, config, CORS
+- Document ingestion pipeline (PDF/CSV → chunked JSON)
+- Embedding + ChromaDB vector store, semantic search
+- RAG-based Expert Copilot endpoint (local LLM via Ollama)
+- RUL prediction model trained and served via API
+- Working frontend dashboard
 
-### Phase 2 — Knowledge Graph (Weeks 5–8)
-- Implement knowledge graph layer linking equipment, procedures, incidents, and regulations
-- Enrich graph with cross-document relationships
-- Integrate maintenance work order data (CMMS connector)
+### Phase 2 — Knowledge Graph (Next)
+- Knowledge graph layer linking equipment, procedures, incidents, and regulations
+- Cross-document relationship enrichment
+- CMMS connector for maintenance work order data
 
-### Phase 3 — Intelligent Agents (Weeks 9–12)
-- Build Expert Knowledge Copilot (conversational Q&A with citations)
-- Build Maintenance Intelligence & RCA Agent
-- Build Compliance Intelligence Agent with regulatory mapping
+### Phase 3 — Intelligent Agents
+- Maintenance Intelligence & RCA Agent
+- Compliance Intelligence Agent with regulatory mapping (OISD, Factories Act)
 
-### Phase 4 — Field Deployment (Weeks 13–16)
+### Phase 4 — Field Deployment
 - Mobile interface for field technicians (offline-capable)
 - Role-based access control
-- QMS and ERP integrations
-- Performance benchmarking against domain expert baseline
-
----
-
-## What Success Looks Like
-
-| Metric | Target |
-|---|---|
-| Query response time vs traditional search | 10x faster |
-| Entity extraction accuracy | > 90% across document types |
-| Compliance gap detection | Validated against regulatory audit findings |
-| Knowledge graph linkage completeness | Covers all major equipment-procedure-incident relationships |
-| Field adoption | Usable by a technician with no training in under 5 minutes |
+- QMS / ERP integrations
+- Benchmarking against domain-expert baseline
 
 ---
 
@@ -159,8 +258,10 @@ This project uses publicly available datasets and industry references for analys
 
 ## Deliverables (Hackathon Scope)
 
-- [ ] Working prototype with sample industrial document corpus
-- [ ] Architecture diagram
+- [x] Working backend (ingestion, embedding, RAG copilot, RUL prediction)
+- [x] Working frontend dashboard
+- [x] Trained RUL model with EDA + evaluation plots
+- [ ] Architecture diagram (polished)
 - [ ] Presentation deck
 - [ ] Demo video (end-to-end query walkthrough)
 
