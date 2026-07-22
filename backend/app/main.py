@@ -100,12 +100,26 @@ app.include_router(embedding.router, prefix="/api/embedding", tags=["Embedding"]
 from app.routers import copilot
 app.include_router(copilot.router, prefix="/api/copilot", tags=["Copilot"])
 
+from app.routers import knowledge_graph
+app.include_router(knowledge_graph.router, prefix="/api/knowledge-graph", tags=["Knowledge Graph"])
+
 # Still to come, added the same way as above once each is built:
 #
-#   from app.routers import ingestion, copilot, assets, rca
-#   app.include_router(ingestion.router, prefix="/api/ingestion", tags=["Ingestion"])
-#   app.include_router(copilot.router, prefix="/api/copilot", tags=["Copilot"])
+#   from app.routers import assets, rca
 #   app.include_router(assets.router, prefix="/api/assets", tags=["Assets"])
 #   app.include_router(rca.router, prefix="/api/rca", tags=["RCA"])
 #
 # Left commented out until those files exist, so this file runs standalone today.
+
+
+# ---------------------------------------------------------------------------
+# Shutdown
+# ---------------------------------------------------------------------------
+from app.services.knowledge_graph_service import close_knowledge_graph_service
+
+
+@app.on_event("shutdown")
+def shutdown_event() -> None:
+    """Closes the Neo4j driver connection pool cleanly, if the Knowledge
+    Graph service was ever initialized during this run."""
+    close_knowledge_graph_service()

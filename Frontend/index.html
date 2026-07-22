@@ -4,6 +4,12 @@
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>IndusIntel - Industrial Intelligence Suite</title>
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
     
     <!-- Tailwind CSS with Forms & Container Queries plugins -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -217,8 +223,8 @@
     <aside class="w-64 bg-surface-container border-r border-outline-variant flex flex-col z-50 h-screen select-none">
         <!-- Logo / Brand -->
         <div class="p-6 flex items-center space-x-3">
-            <div class="w-10 h-10 bg-primary flex items-center justify-center rounded transition-all duration-300 hover:rotate-12 cursor-pointer">
-                <span class="material-symbols-outlined text-on-primary text-[24px]">precision_manufacturing</span>
+            <div class="w-10 h-10 flex items-center justify-center transition-all duration-300 hover:rotate-12 cursor-pointer">
+                <img src="assets/logo-icon.png" alt="IndusIntel Logo" class="w-full h-full object-contain">
             </div>
             <div>
                 <h2 class="font-display text-xl font-bold text-primary tracking-tight">IndusIntel</h2>
@@ -310,22 +316,28 @@
                 <!-- User Profile dropdown -->
                 <div class="flex items-center gap-3 border-l border-outline-variant pl-6 relative">
                     <div class="text-right hidden sm:block">
-                        <p class="font-display text-[9px] leading-tight text-on-surface-variant uppercase tracking-wider font-bold">Lead Operator</p>
-                        <p class="font-display text-xs font-bold text-on-surface">J. Sterling</p>
+                        <p id="operator-role-label" class="font-display text-[9px] leading-tight text-on-surface-variant uppercase tracking-wider font-bold">Lead Operator</p>
+                        <p id="operator-name-label" class="font-display text-xs font-bold text-on-surface">J. Sterling</p>
                     </div>
-                    <div class="w-10 h-10 rounded-sm border border-outline-variant overflow-hidden cursor-pointer active:scale-95 hover:border-primary transition-all" onclick="toggleProfileDropdown()">
-                        <img alt="Operator Portrait" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBd6ZfSWy3_UGte2V5Q48VOLi4UJxRNRAhPWCXnBTmxAdhOL8vvkheDKh8YNxD-WAyfaS5WebYTS_uXgrWmP8HikfqnYCuQw-7SZFEA0RF5Tuk1d5mNCQW3CI8oxbqDtDlBlRDi8O8-ltcxoqbbY2k49ZieRbhZVf8lrXdPFHFM1oWo_KNc4XRe0aU6xjbu6HCaPu4yLXlmUR7j5_nuSYvDY0wlW8kiN2impG-Apt5nilEUvTrSFu1KYq7YSs96Bs87hBWAlZ_m8Q">
+                    <div id="operator-avatar" class="w-10 h-10 rounded-sm border border-outline-variant overflow-hidden cursor-pointer active:scale-95 hover:border-primary transition-all flex items-center justify-center font-display text-sm font-bold text-white select-none" onclick="toggleProfileDropdown()" style="background-color:#5300b7;">
+                        JS
                     </div>
 
                     <!-- Profile Dropdown Menu -->
-                    <div id="profile-dropdown" class="hidden absolute right-0 top-12 w-48 bg-white border border-outline-variant shadow-lg rounded-sm py-2 z-50">
+                    <div id="profile-dropdown" class="hidden absolute right-0 top-12 w-52 bg-white border border-outline-variant shadow-lg rounded-sm py-2 z-50">
                         <div class="px-4 py-2 border-b border-outline-variant">
                             <p class="text-xs text-on-surface-variant">Active Shift: B (Day)</p>
-                            <p class="text-[10px] text-outline font-code-data mt-0.5">Role ID: OP-8827</p>
+                            <p id="operator-role-id" class="text-[10px] text-outline font-code-data mt-0.5">Role ID: OP-8827</p>
                         </div>
                         <a href="#" class="block px-4 py-2 text-xs text-on-surface hover:bg-primary/10 hover:text-primary transition-all font-semibold">My Credentials</a>
                         <a href="#" class="block px-4 py-2 text-xs text-on-surface hover:bg-primary/10 hover:text-primary transition-all font-semibold">Shift Handover Report</a>
-                        <a href="#" class="block px-4 py-2 text-xs text-error hover:bg-error-container/20 transition-all font-semibold border-t border-outline-variant">Sign Out</a>
+                        <div class="border-t border-outline-variant mt-1 pt-1">
+                            <p class="px-4 pt-1 pb-1.5 text-[9px] text-on-surface-variant uppercase font-bold tracking-wider">Switch Operator</p>
+                            <a href="#" onclick="event.preventDefault(); switchOperator('J. Sterling','Lead Operator','OP-8827')" class="block px-4 py-1.5 text-xs text-on-surface hover:bg-primary/10 hover:text-primary transition-all font-semibold">J. Sterling — Lead Operator</a>
+                            <a href="#" onclick="event.preventDefault(); switchOperator('R. Alvarez','Shift Technician','OP-4410')" class="block px-4 py-1.5 text-xs text-on-surface hover:bg-primary/10 hover:text-primary transition-all font-semibold">R. Alvarez — Shift Technician</a>
+                            <a href="#" onclick="event.preventDefault(); switchOperator('M. Chen','Reliability Engineer','OP-2093')" class="block px-4 py-1.5 text-xs text-on-surface hover:bg-primary/10 hover:text-primary transition-all font-semibold">M. Chen — Reliability Engineer</a>
+                        </div>
+                        <a href="#" class="block px-4 py-2 text-xs text-error hover:bg-error-container/20 transition-all font-semibold border-t border-outline-variant mt-1">Sign Out</a>
                     </div>
                 </div>
             </div>
@@ -912,72 +924,44 @@
             </section>
 
 
+            
             <!-- ================= PAGE 3: ASSET EXPLORER ================= -->
             <section id="view-explorer" class="absolute inset-0 overflow-hidden flex transition-all duration-300 hidden">
-                <!-- Taxonomy Sidebar (Asset Explorer) -->
+                <!-- Entity Search Sidebar (Knowledge Graph) -->
                 <aside class="w-80 bg-surface-container-lowest border-r border-outline-variant flex flex-col z-30 select-none">
                     <div class="p-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
                         <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-primary text-xl">factory</span>
-                            <span class="font-display text-xs font-bold text-on-surface-variant uppercase tracking-wider">Asset Tree Directory</span>
+                            <span class="material-symbols-outlined text-primary text-xl">hub</span>
+                            <span class="font-display text-xs font-bold text-on-surface-variant uppercase tracking-wider">Knowledge Graph Entities</span>
                         </div>
                     </div>
-                    
-                    <div class="flex-1 overflow-y-auto p-2">
-                        <!-- Hierarchy Tree -->
-                        <div class="mb-4">
-                            <div class="flex items-center gap-1.5 p-2 bg-primary-fixed/20 border-l-2 border-primary rounded-sm">
-                                <span class="material-symbols-outlined text-primary text-sm">location_on</span>
-                                <span class="text-xs font-bold text-primary">Main Facility - Unit 7</span>
-                            </div>
-                            
-                            <div class="ml-4 border-l border-outline-variant/60 pl-2 mt-2 flex flex-col gap-1">
-                                <!-- Pumping Section -->
-                                <div>
-                                    <button class="w-full flex items-center justify-between text-on-surface-variant hover:text-on-surface text-xs font-bold py-1.5 text-left">
-                                        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">expand_more</span>Pumping Section</span>
-                                        <span class="font-code-data text-[10px] bg-surface-variant px-1 rounded-sm">14</span>
-                                    </button>
-                                    <div class="ml-4 mt-1 flex flex-col gap-1 border-l border-outline-variant/40 pl-2">
-                                        <div id="tree-p-7001" onclick="selectExplorerAsset('P-7001')" class="flex items-center gap-1.5 py-1 px-2 hover:bg-surface-variant cursor-pointer group rounded-sm text-xs transition-all">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-green-600"></span>
-                                            <span class="text-on-surface-variant group-hover:text-primary transition-colors">P-7001 Centrifugal</span>
-                                            <span class="ml-auto material-symbols-outlined text-[12px] opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
-                                        </div>
-                                        <div id="tree-p-7002" onclick="selectExplorerAsset('P-7002')" class="flex items-center gap-1.5 py-1 px-2 bg-primary-fixed/40 border border-primary/20 rounded-sm text-xs transition-all">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-green-600"></span>
-                                            <span class="text-primary font-bold">P-7002 High Pressure</span>
-                                            <span class="ml-auto material-symbols-outlined text-[12px] text-primary">chevron_right</span>
-                                        </div>
-                                        <div id="tree-p-7003" onclick="selectExplorerAsset('P-7003')" class="flex items-center gap-1.5 py-1 px-2 hover:bg-surface-variant cursor-pointer group rounded-sm text-xs transition-all">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>
-                                            <span class="text-on-surface-variant group-hover:text-primary transition-colors font-semibold">P-7003 Standby</span>
-                                            <span class="ml-auto material-symbols-outlined text-[12px] opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
-                                        </div>
-                                    </div>
-                                </div>
 
-                                <!-- Filtration Grid -->
-                                <div>
-                                    <button class="w-full flex items-center justify-between text-on-surface-variant hover:text-on-surface text-xs font-bold py-1.5 text-left">
-                                        <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">chevron_right</span>Filtration Grid</span>
-                                        <span class="font-code-data text-[10px] bg-surface-variant px-1 rounded-sm">08</span>
-                                    </button>
-                                </div>
-                            </div>
+                    <div class="p-3 border-b border-outline-variant">
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-on-surface-variant">
+                                <span class="material-symbols-outlined text-sm">search</span>
+                            </span>
+                            <input id="explorer-entity-search" oninput="handleExplorerEntitySearch(this.value)" class="bg-surface-container-low border border-outline-variant text-xs text-on-surface pl-9 pr-3 py-2 w-full rounded-sm focus:ring-1 focus:ring-primary" placeholder="Search entities (e.g. Valve 402)..." type="text">
                         </div>
+                        <div class="flex gap-1.5 mt-2 flex-wrap" id="explorer-type-filters">
+                            <!-- Type filter chips injected by JS -->
+                        </div>
+                    </div>
+
+                    <div id="graph-entity-list" class="flex-1 overflow-y-auto p-2 flex flex-col gap-1">
+                        <p class="text-xs text-on-surface-variant italic p-3">Type a query above to search the knowledge graph.</p>
                     </div>
 
                     <!-- Mini Stats in Sidebar bottom -->
                     <div class="p-4 bg-surface-container-low border-t border-outline-variant">
                         <div class="grid grid-cols-2 gap-2">
                             <div class="p-2 bg-white border border-outline-variant rounded-sm shadow-sm text-center">
-                                <span class="block font-display text-[9px] text-on-surface-variant uppercase font-bold">Total Nodes</span>
-                                <span class="font-code-data text-base font-bold text-on-surface">1,248</span>
+                                <span class="block font-display text-[9px] text-on-surface-variant uppercase font-bold">Total Entities</span>
+                                <span id="graph-stat-entities" class="font-code-data text-base font-bold text-on-surface">—</span>
                             </div>
                             <div class="p-2 bg-white border border-outline-variant rounded-sm shadow-sm text-center">
-                                <span class="block font-display text-[9px] text-on-surface-variant uppercase font-bold">Active Links</span>
-                                <span class="font-code-data text-base font-bold text-primary">3,120</span>
+                                <span class="block font-display text-[9px] text-on-surface-variant uppercase font-bold">Relationships</span>
+                                <span id="graph-stat-relationships" class="font-code-data text-base font-bold text-primary">—</span>
                             </div>
                         </div>
                     </div>
@@ -985,12 +969,8 @@
 
                 <!-- Knowledge Graph Center Workspace -->
                 <section class="flex-1 relative industrial-grid overflow-hidden bg-surface-container-lowest select-none">
-                    <!-- SVG Connections Overlay -->
-                    <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-40">
-                        <path id="svg-path-1" d="M220,180 L440,280" stroke="#7b7486" stroke-width="1.5" stroke-dasharray="4,4"></path>
-                        <path id="svg-path-2" d="M220,180 L180,380" stroke="#7331df" stroke-width="2"></path>
-                        <path id="svg-path-3" d="M220,180 L420,80" stroke="#7b7486" stroke-width="1.5"></path>
-                    </svg>
+                    <!-- SVG Connections Overlay (recomputed on each entity selection) -->
+                    <svg id="graph-canvas-svg" class="absolute inset-0 w-full h-full pointer-events-none opacity-40"></svg>
 
                     <!-- Floating Control Bar -->
                     <div class="absolute top-4 left-4 flex gap-2 z-20">
@@ -999,183 +979,59 @@
                             <button onclick="zoomExplorerCanvas(-0.1)" class="p-1.5 hover:bg-surface-container text-on-surface-variant hover:text-primary transition-all border-l border-outline-variant"><span class="material-symbols-outlined text-[18px]">zoom_out</span></button>
                             <button onclick="resetExplorerCanvas()" class="p-1.5 hover:bg-surface-container text-on-surface-variant hover:text-primary transition-all border-l border-outline-variant"><span class="material-symbols-outlined text-[18px]">center_focus_strong</span></button>
                         </div>
-                        <div class="flex bg-white border border-outline-variant p-1 shadow-md rounded-sm">
-                            <button class="px-3 flex items-center gap-1.5 text-xs font-bold text-primary font-display">
-                                <span class="w-1.5 h-1.5 bg-primary rounded-full animate-ping"></span>
-                                Live View Graph
-                            </button>
+                        <div id="graph-backend-status" class="flex bg-white border border-outline-variant p-1 px-3 shadow-md rounded-sm items-center">
+                            <span class="text-[10px] font-bold text-on-surface-variant font-display uppercase">● Connecting to graph...</span>
                         </div>
                     </div>
 
-                    <!-- Explorer Scalable Node Canvas -->
+                    <!-- Dynamically populated entity nodes -->
                     <div id="explorer-nodes-canvas" class="absolute inset-0 transition-transform duration-300 scale-100 origin-center">
-                        
-                        <!-- Interactive Asset Root Node -->
-                        <div id="graph-node-root" onclick="focusGraphNode('root')" class="absolute left-1/4 top-1/4 z-10 cursor-pointer">
-                            <div class="bg-white border-2 border-primary p-4 shadow-xl active-node w-60 rounded-sm hover:-translate-y-1 transition-transform">
-                                <div class="flex justify-between items-start mb-2">
-                                    <span id="graph-node-badge" class="bg-primary text-on-primary font-display text-[9px] font-bold px-1.5 py-0.5 uppercase tracking-wide rounded-sm">Asset: P-7002</span>
-                                    <span class="material-symbols-outlined text-primary text-lg">settings_input_component</span>
-                                </div>
-                                <h3 id="graph-node-name" class="font-display text-sm font-bold text-on-surface leading-tight">High Pressure Pump</h3>
-                                <p id="graph-node-desc" class="text-on-surface-variant text-[11px] mt-0.5">Main Slurry Feed Circuit</p>
-                                
-                                <div class="mt-3 flex gap-2 border-t border-outline-variant/30 pt-2">
-                                    <div class="flex-1">
-                                        <span class="block text-[9px] font-display font-bold text-on-surface-variant uppercase">Temp</span>
-                                        <span id="graph-node-temp" class="font-code-data text-xs font-bold text-on-surface">82.4°C</span>
-                                    </div>
-                                    <div class="flex-1">
-                                        <span class="block text-[9px] font-display font-bold text-on-surface-variant uppercase">Vibration</span>
-                                        <span id="graph-node-vibe" class="font-code-data text-xs font-bold text-on-surface">4.2mm/s</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Interactive Document Node -->
-                        <div id="graph-node-doc" onclick="focusGraphNode('doc')" class="absolute left-[52%] top-[12%] z-10 group cursor-pointer">
-                            <div class="bg-white border border-outline-variant p-2 flex items-center gap-2 hover:border-primary hover:-translate-y-1 transition-all shadow-md rounded-sm">
-                                <div class="w-8 h-8 bg-surface-container flex items-center justify-center rounded-sm text-primary">
-                                    <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
-                                </div>
-                                <div class="pr-3 text-left">
-                                    <span class="block text-[9px] font-display font-bold text-on-surface-variant uppercase">Maintenance Log</span>
-                                    <span class="text-xs text-on-surface font-semibold group-hover:text-primary">Q3 Service Report.pdf</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Interactive Regulatory Node -->
-                        <div id="graph-node-reg" onclick="focusGraphNode('reg')" class="absolute left-[56%] top-[52%] z-10 group cursor-pointer">
-                            <div class="bg-white border border-outline-variant p-2 flex items-center gap-2 hover:border-primary hover:-translate-y-1 transition-all shadow-md rounded-sm">
-                                <div class="w-8 h-8 bg-tertiary-fixed flex items-center justify-center text-primary rounded-sm">
-                                    <span class="material-symbols-outlined text-[18px]">gavel</span>
-                                </div>
-                                <div class="pr-3 text-left">
-                                    <span class="block text-[9px] font-display font-bold text-on-surface-variant uppercase">Regulatory Norm</span>
-                                    <span class="text-xs text-on-surface font-semibold group-hover:text-primary">ISO 2858-2023 Compliance</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Interactive Manual Node -->
-                        <div id="graph-node-manual" onclick="focusGraphNode('manual')" class="absolute left-[18%] top-[56%] z-10 group cursor-pointer">
-                            <div class="bg-white border border-outline-variant p-2 flex items-center gap-2 hover:border-primary hover:-translate-y-1 transition-all shadow-md rounded-sm">
-                                <div class="w-8 h-8 bg-surface-container flex items-center justify-center rounded-sm text-on-surface-variant">
-                                    <span class="material-symbols-outlined text-[18px]">auto_stories</span>
-                                </div>
-                                <div class="pr-3 text-left">
-                                    <span class="block text-[9px] font-display font-bold text-on-surface-variant uppercase">Operation Manual</span>
-                                    <span class="text-xs text-on-surface font-semibold group-hover:text-primary">Vol-B: Hydraulics Reference</span>
-                                </div>
-                            </div>
+                        <div id="graph-empty-state" class="absolute inset-0 flex items-center justify-center">
+                            <p class="text-on-surface-variant text-sm">Search for an entity in the left panel to explore the graph.</p>
                         </div>
                     </div>
                 </section>
 
-                <!-- Metadata Details Sidebar Panel -->
+                <!-- Entity Detail Sidebar Panel -->
                 <aside id="explorer-details-sidebar" class="w-96 bg-surface-container-high border-l border-outline-variant flex flex-col z-30 select-none">
                     <div class="p-4 border-b border-outline-variant bg-surface-container-highest">
                         <div class="flex items-center gap-3">
                             <div class="w-8 h-8 bg-primary/10 rounded flex items-center justify-center text-primary">
-                                <span class="material-symbols-outlined text-sm">analytics</span>
+                                <span class="material-symbols-outlined text-sm">hub</span>
                             </div>
                             <div>
-                                <h3 id="details-sidebar-title" class="font-display text-xs font-bold text-primary uppercase">Asset Specifications</h3>
-                                <p id="details-sidebar-subtitle" class="font-display text-[10px] text-on-surface-variant font-bold uppercase tracking-wider">Node details context</p>
+                                <h3 id="details-sidebar-title" class="font-display text-xs font-bold text-primary uppercase">No Entity Selected</h3>
+                                <p id="details-sidebar-subtitle" class="font-display text-[10px] text-on-surface-variant font-bold uppercase tracking-wider">—</p>
                             </div>
                         </div>
                     </div>
 
                     <div class="flex-1 overflow-y-auto p-4 space-y-6 custom-scrollbar">
-                        <!-- Component specifications specs section -->
+                        <!-- Relationships section -->
                         <section>
                             <h4 class="font-display text-[10px] text-on-surface-variant border-b border-outline-variant pb-1.5 mb-3 flex items-center gap-1.5 uppercase font-extrabold tracking-wider">
-                                <span class="material-symbols-outlined text-sm">settings_applications</span>
-                                Technical Specifications
+                                <span class="material-symbols-outlined text-sm">device_hub</span>
+                                Relationships
                             </h4>
-                            <div class="grid grid-cols-1 gap-2">
-                                <div class="p-2 bg-surface border border-outline-variant/60 rounded-sm">
-                                    <span class="block text-[9px] font-display font-bold text-on-surface-variant uppercase">Manufacturer / Vendor</span>
-                                    <span id="details-vendor" class="text-xs text-on-surface font-semibold">FlowServe Industrial Solutions</span>
-                                </div>
-                                <div class="p-2 bg-surface border border-outline-variant/60 rounded-sm">
-                                    <span class="block text-[9px] font-display font-bold text-on-surface-variant uppercase">Model Number</span>
-                                    <span id="details-model" class="font-code-data text-xs text-primary font-bold">FX-200-HP</span>
-                                </div>
-                                <div class="p-2 bg-surface border border-outline-variant/60 rounded-sm flex justify-between items-center">
-                                    <div>
-                                        <span class="block text-[9px] font-display font-bold text-on-surface-variant uppercase">Serial Tag ID</span>
-                                        <span id="details-serial" class="font-code-data text-xs text-on-surface">SN_99384-22</span>
-                                    </div>
-                                    <button class="text-primary hover:underline text-[10px] font-bold" onclick="copyText('SN_99384-22')">Copy</button>
-                                </div>
-                                <div class="p-2 bg-surface border border-outline-variant/60 rounded-sm">
-                                    <span class="block text-[9px] font-display font-bold text-on-surface-variant uppercase">Installation Date</span>
-                                    <span id="details-install" class="text-xs text-on-surface font-semibold">2021-11-14</span>
-                                </div>
+                            <div id="details-relationships" class="space-y-2">
+                                <p class="text-xs text-on-surface-variant italic">Select an entity to see its relationships.</p>
                             </div>
                         </section>
 
-                        <!-- Health & RUL section -->
+                        <!-- Source documents section -->
                         <section>
                             <h4 class="font-display text-[10px] text-on-surface-variant border-b border-outline-variant pb-1.5 mb-3 flex items-center gap-1.5 uppercase font-extrabold tracking-wider">
-                                <span class="material-symbols-outlined text-sm">vitals</span>
-                                Predictive Health (AI Analysis)
+                                <span class="material-symbols-outlined text-sm">description</span>
+                                Source Documents
                             </h4>
-                            <div class="space-y-3 p-3 bg-white border border-outline-variant rounded-sm shadow-sm">
-                                <div class="flex justify-between items-center text-xs">
-                                    <span class="font-display font-bold text-on-surface-variant">Remaining Useful Life</span>
-                                    <span id="details-rul" class="font-code-data text-on-surface font-bold">142 Days</span>
-                                </div>
-                                <div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
-                                    <div id="details-rul-bar" class="bg-primary h-full transition-all duration-500" style="width: 72%;"></div>
-                                </div>
-                                <p id="details-health-note" class="text-[11px] text-on-surface-variant italic leading-relaxed">Suction lines indicate cavitation triggers. AI models recommend scheduling field inspection within 14 days.</p>
+                            <div id="details-sources" class="space-y-2">
+                                <p class="text-xs text-on-surface-variant italic">No source documents loaded.</p>
                             </div>
-                        </section>
-
-                        <!-- Relations details section -->
-                        <section>
-                            <h4 class="font-display text-[10px] text-on-surface-variant border-b border-outline-variant pb-1.5 mb-3 flex items-center gap-1.5 uppercase font-extrabold tracking-wider">
-                                <span class="material-symbols-outlined text-sm">hub</span>
-                                Direct Relations
-                            </h4>
-                            <div class="space-y-2">
-                                <div class="p-2 flex items-center gap-2 bg-surface border border-outline-variant hover:bg-surface-variant cursor-pointer group rounded-sm transition-all">
-                                    <div class="w-7 h-7 rounded-full border border-primary/20 flex items-center justify-center text-primary bg-white shadow-sm">
-                                        <span class="material-symbols-outlined text-sm">bolt</span>
-                                    </div>
-                                    <div class="flex-1 text-left">
-                                        <span class="block text-[9px] font-display font-bold text-on-surface-variant uppercase">Power Grid Feed</span>
-                                        <span class="text-xs text-on-surface font-semibold group-hover:text-primary">MCC-701 Circuit A (440V)</span>
-                                    </div>
-                                </div>
-                                <div class="p-2 flex items-center gap-2 bg-surface border border-outline-variant hover:bg-surface-variant cursor-pointer group rounded-sm transition-all">
-                                    <div class="w-7 h-7 rounded-full border border-primary/20 flex items-center justify-center text-primary bg-white shadow-sm">
-                                        <span class="material-symbols-outlined text-sm">water_drop</span>
-                                    </div>
-                                    <div class="flex-1 text-left">
-                                        <span class="block text-[9px] font-display font-bold text-on-surface-variant uppercase">Input Fluid Stream</span>
-                                        <span class="text-xs text-on-surface font-semibold group-hover:text-primary">Tank T-202 (Level: 82.4%)</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
-
-                        <!-- Deep Link Action buttons -->
-                        <section class="pt-4 border-t border-outline-variant flex flex-col gap-2">
-                            <button onclick="deepLinkToRca('PUMP-04-VIB')" class="w-full bg-primary text-on-primary font-display font-bold text-[11px] py-2.5 flex items-center justify-center gap-2 hover:bg-primary-container transition-all uppercase tracking-wider rounded-sm shadow-sm">
-                                <span class="material-symbols-outlined text-sm">description</span> Open Maintenance RCA
-                            </button>
-                            <button onclick="deepLinkToSOP('SOP-7012-B')" class="w-full bg-white border border-primary text-primary font-display font-bold text-[11px] py-2.5 flex items-center justify-center gap-2 hover:bg-primary-fixed/30 transition-all uppercase tracking-wider rounded-sm">
-                                <span class="material-symbols-outlined text-sm">smart_toy</span> Ask Expert Copilot
-                            </button>
                         </section>
                     </div>
                 </aside>
             </section>
+                 
 
 
             <!-- ================= PAGE 4: MAINTENANCE RCA ================= -->
@@ -1664,6 +1520,8 @@
             } else if (viewId === 'explorer') {
                 titleLabel.textContent = "Asset Explorer Network";
                 searchInput.placeholder = "Search equipment, tags, or norms...";
+                initExplorerTypeFilters();
+                loadGraphStats();
             } else if (viewId === 'rca') {
                 titleLabel.textContent = "Maintenance RCA Assistant";
                 searchInput.placeholder = "Search RCA alerts & records...";
@@ -1847,6 +1705,45 @@
             dropdown.classList.toggle('hidden');
         }
 
+        // Deterministic color palette so each operator always gets the same
+        // avatar color (based on name hash), rather than a random color that
+        // changes every time the page reloads.
+        const AVATAR_COLORS = ['#5300b7', '#1d4ed8', '#0f766e', '#b45309', '#be123c', '#4338ca'];
+
+        function getInitials(name) {
+            return name
+                .split(/\s+/)
+                .filter(Boolean)
+                .map(part => part.replace('.', '')[0])
+                .join('')
+                .toUpperCase()
+                .slice(0, 2);
+        }
+
+        function colorForName(name) {
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+        }
+
+        // Switches the active operator shown in the top bar. No photo needed —
+        // the avatar is generated on the fly from the person's initials, so
+        // this works for any operator without uploading a new image each time.
+        function switchOperator(name, role, roleId) {
+            document.getElementById('operator-name-label').textContent = name;
+            document.getElementById('operator-role-label').textContent = role;
+            document.getElementById('operator-role-id').textContent = `Role ID: ${roleId}`;
+
+            const avatar = document.getElementById('operator-avatar');
+            avatar.textContent = getInitials(name);
+            avatar.style.backgroundColor = colorForName(name);
+
+            document.getElementById('profile-dropdown').classList.add('hidden');
+            logSystemEvent(`Active session switched to operator ${name} (${roleId})`);
+        }
+
         document.addEventListener('click', function(event) {
             const profileArea = event.target.closest('.pl-6');
             if (!profileArea) {
@@ -1897,8 +1794,8 @@
         }
 
         function deepLinkToExplorer(assetId) {
-            switchView('explorer');
-            selectExplorerAsset(assetId);
+            document.getElementById('explorer-entity-search').value = assetId;
+            handleExplorerEntitySearch(assetId);
         }
 
         // Mocks for Pipeline Actions
@@ -2140,7 +2037,234 @@ function escapeHTML(str) {
 }
   
 
-           
+       // ================= ASSET EXPLORER — REAL KNOWLEDGE GRAPH BACKEND =================
+const ENTITY_TYPES = ["EQUIPMENT", "PARAMETER", "REGULATION", "PERSON", "DATE", "LOCATION", "ORGANIZATION"];
+let activeEntityTypeFilter = null;
+let currentEntityName = null;
+let entitySearchDebounce = null;
+
+function initExplorerTypeFilters() {
+    const container = document.getElementById('explorer-type-filters');
+    if (!container || container.dataset.built) return;
+    container.dataset.built = "1";
+    container.innerHTML = ENTITY_TYPES.map(t => `
+        <button onclick="toggleEntityTypeFilter('${t}')" id="type-chip-${t}"
+            class="px-2 py-0.5 text-[9px] font-bold uppercase border border-outline-variant rounded-full text-on-surface-variant hover:border-primary transition-all">
+            ${t}
+        </button>
+    `).join('');
+}
+
+function toggleEntityTypeFilter(type) {
+    activeEntityTypeFilter = (activeEntityTypeFilter === type) ? null : type;
+    ENTITY_TYPES.forEach(t => {
+        const chip = document.getElementById(`type-chip-${t}`);
+        if (!chip) return;
+        chip.className = (t === activeEntityTypeFilter)
+            ? "px-2 py-0.5 text-[9px] font-bold uppercase border border-primary bg-primary text-white rounded-full transition-all"
+            : "px-2 py-0.5 text-[9px] font-bold uppercase border border-outline-variant rounded-full text-on-surface-variant hover:border-primary transition-all";
+    });
+    const query = document.getElementById('explorer-entity-search').value.trim();
+    if (query) handleExplorerEntitySearch(query);
+}
+
+function handleExplorerEntitySearch(query) {
+    clearTimeout(entitySearchDebounce);
+    const listEl = document.getElementById('graph-entity-list');
+    if (!query || query.trim() === '') {
+        listEl.innerHTML = '<p class="text-xs text-on-surface-variant italic p-3">Type a query above to search the knowledge graph.</p>';
+        return;
+    }
+    entitySearchDebounce = setTimeout(async () => {
+        listEl.innerHTML = '<p class="text-xs text-on-surface-variant italic p-3">Searching...</p>';
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/knowledge-graph/search`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: query.trim(), entity_type: activeEntityTypeFilter, limit: 20 })
+            });
+            if (!response.ok) throw new Error(`Server responded ${response.status}`);
+            const data = await response.json();
+            renderEntityList(data.results);
+        } catch (err) {
+            listEl.innerHTML = `<p class="text-xs text-error p-3">Could not reach the knowledge graph backend. Is the FastAPI server (and Neo4j) running?</p>`;
+            console.error('Graph search failed:', err);
+        }
+    }, 300);
+}
+
+function renderEntityList(results) {
+    const listEl = document.getElementById('graph-entity-list');
+    if (!results || results.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-on-surface-variant italic p-3">No matching entities found.</p>';
+        return;
+    }
+    listEl.innerHTML = results.map(r => `
+        <div onclick="selectGraphEntity('${escapeHTML(r.name).replace(/'/g, "\\'")}')" class="flex items-center gap-1.5 py-2 px-2 hover:bg-surface-variant cursor-pointer group rounded-sm text-xs transition-all border border-transparent hover:border-outline-variant">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0"></span>
+            <div class="flex-1 min-w-0">
+                <span class="block text-on-surface-variant group-hover:text-primary transition-colors font-semibold truncate">${escapeHTML(r.name)}</span>
+                <span class="block text-[9px] text-outline uppercase font-bold">${escapeHTML(r.type)} · ${r.mention_count} mention${r.mention_count === 1 ? '' : 's'}</span>
+            </div>
+            <span class="material-symbols-outlined text-[12px] opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+        </div>
+    `).join('');
+}
+
+async function selectGraphEntity(name) {
+    currentEntityName = name;
+    const title = document.getElementById('details-sidebar-title');
+    const sub = document.getElementById('details-sidebar-subtitle');
+    const relEl = document.getElementById('details-relationships');
+    const srcEl = document.getElementById('details-sources');
+
+    title.textContent = name;
+    sub.textContent = "Loading...";
+    relEl.innerHTML = '<p class="text-xs text-on-surface-variant italic">Loading relationships...</p>';
+    srcEl.innerHTML = '<p class="text-xs text-on-surface-variant italic">Loading source documents...</p>';
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/knowledge-graph/entity/${encodeURIComponent(name)}`);
+        if (!response.ok) {
+            if (response.status === 404) {
+                sub.textContent = "Not found in graph";
+                relEl.innerHTML = '<p class="text-xs text-on-surface-variant italic">Entity not found.</p>';
+                srcEl.innerHTML = '';
+                return;
+            }
+            throw new Error(`Server responded ${response.status}`);
+        }
+        const detail = await response.json();
+        renderEntityDetail(detail);
+        renderGraphCanvas(detail);
+    } catch (err) {
+        sub.textContent = "Error loading entity";
+        relEl.innerHTML = '<p class="text-xs text-error italic">Could not reach the knowledge graph backend.</p>';
+        console.error('Entity detail fetch failed:', err);
+    }
+}
+
+function renderEntityDetail(detail) {
+    const sub = document.getElementById('details-sidebar-subtitle');
+    const relEl = document.getElementById('details-relationships');
+    const srcEl = document.getElementById('details-sources');
+
+    sub.textContent = `${detail.type} · Knowledge Graph Entity`;
+
+    if (!detail.relationships || detail.relationships.length === 0) {
+        relEl.innerHTML = '<p class="text-xs text-on-surface-variant italic">No relationships found for this entity.</p>';
+    } else {
+        relEl.innerHTML = detail.relationships.map(r => `
+            <div class="p-2 flex items-center gap-2 bg-surface border border-outline-variant rounded-sm">
+                <div class="w-7 h-7 rounded-full border border-primary/20 flex items-center justify-center text-primary bg-white shadow-sm flex-shrink-0">
+                    <span class="material-symbols-outlined text-sm">${r.direction === 'outgoing' ? 'north_east' : 'south_west'}</span>
+                </div>
+                <div class="flex-1 text-left min-w-0">
+                    <span class="block text-[9px] font-display font-bold text-on-surface-variant uppercase">${escapeHTML(r.relation)} (${r.direction})</span>
+                    <span class="text-xs text-on-surface font-semibold truncate block">${escapeHTML(r.other_entity)} <span class="text-outline font-normal">(${escapeHTML(r.other_entity_type)})</span></span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    if (!detail.source_documents || detail.source_documents.length === 0) {
+        srcEl.innerHTML = '<p class="text-xs text-on-surface-variant italic">No source documents found.</p>';
+    } else {
+        srcEl.innerHTML = detail.source_documents.map(s => `
+            <div class="p-2.5 bg-surface border border-outline-variant rounded-sm">
+                <div class="flex justify-between items-start mb-1">
+                    <span class="text-xs font-bold text-primary truncate">${escapeHTML(s.source_file)}</span>
+                    <span class="text-[9px] text-outline uppercase font-bold">${escapeHTML(s.doc_type)}${s.page_number ? ' · p.' + s.page_number : ''}</span>
+                </div>
+                <p class="text-[11px] text-on-surface-variant leading-relaxed line-clamp-3">${escapeHTML(s.snippet)}</p>
+            </div>
+        `).join('');
+    }
+}
+
+function renderGraphCanvas(detail) {
+    const canvas = document.getElementById('explorer-nodes-canvas');
+    const svg = document.getElementById('graph-canvas-svg');
+    const neighbors = (detail.relationships || []).slice(0, 8);
+
+    if (neighbors.length === 0) {
+        canvas.innerHTML = `
+            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
+                <div class="bg-white border-2 border-primary p-4 shadow-xl active-node w-60 rounded-sm text-center">
+                    <span class="bg-primary text-on-primary font-display text-[9px] font-bold px-1.5 py-0.5 uppercase tracking-wide rounded-sm">${escapeHTML(detail.type)}</span>
+                    <h3 class="font-display text-sm font-bold text-on-surface leading-tight mt-2">${escapeHTML(detail.name)}</h3>
+                    <p class="text-on-surface-variant text-[11px] mt-1">No connected entities in the graph yet.</p>
+                </div>
+            </div>`;
+        svg.innerHTML = '';
+        return;
+    }
+
+    // Root node centered; neighbors arranged in a circle around it.
+    const centerX = 50, centerY = 50; // percent
+    const radius = 32; // percent
+    let nodesHTML = `
+        <div id="graph-root-node" class="absolute z-10" style="left:${centerX}%; top:${centerY}%; transform:translate(-50%,-50%);">
+            <div class="bg-white border-2 border-primary p-4 shadow-xl active-node w-56 rounded-sm text-center">
+                <span class="bg-primary text-on-primary font-display text-[9px] font-bold px-1.5 py-0.5 uppercase tracking-wide rounded-sm">${escapeHTML(detail.type)}</span>
+                <h3 class="font-display text-sm font-bold text-on-surface leading-tight mt-2 truncate">${escapeHTML(detail.name)}</h3>
+            </div>
+        </div>`;
+
+    let svgLines = '';
+    neighbors.forEach((n, i) => {
+        const angle = (2 * Math.PI * i) / neighbors.length;
+        const nx = centerX + radius * Math.cos(angle);
+        const ny = centerY + radius * Math.sin(angle);
+        const nodeId = `graph-node-${i}`;
+        nodesHTML += `
+            <div id="${nodeId}" onclick="selectGraphEntity('${escapeHTML(n.other_entity).replace(/'/g, "\\'")}')" class="absolute z-10 group cursor-pointer" style="left:${nx}%; top:${ny}%; transform:translate(-50%,-50%);">
+                <div class="bg-white border border-outline-variant p-2 flex items-center gap-2 hover:border-primary hover:-translate-y-1 transition-all shadow-md rounded-sm max-w-[180px]">
+                    <div class="w-8 h-8 bg-surface-container flex items-center justify-center rounded-sm text-primary flex-shrink-0">
+                        <span class="material-symbols-outlined text-[18px]">${n.direction === 'outgoing' ? 'north_east' : 'south_west'}</span>
+                    </div>
+                    <div class="pr-1 text-left min-w-0">
+                        <span class="block text-[9px] font-display font-bold text-on-surface-variant uppercase truncate">${escapeHTML(n.relation)}</span>
+                        <span class="text-xs text-on-surface font-semibold group-hover:text-primary truncate block">${escapeHTML(n.other_entity)}</span>
+                    </div>
+                </div>
+            </div>`;
+        svgLines += `<line x1="${centerX}%" y1="${centerY}%" x2="${nx}%" y2="${ny}%" stroke="#7331df" stroke-width="1.5" stroke-dasharray="4,4" />`;
+    });
+
+    canvas.innerHTML = nodesHTML;
+    svg.innerHTML = `<g>${svgLines}</g>`;
+}
+
+        function zoomExplorerCanvas(amount) {
+            scaleExplorer = Math.min(Math.max(scaleExplorer + amount, 0.7), 1.3);
+            document.getElementById('explorer-nodes-canvas').style.transform = `scale(${scaleExplorer})`;
+        }
+
+function resetExplorerCanvas() {
+    scaleExplorer = 1.0;
+    document.getElementById('explorer-nodes-canvas').style.transform = 'scale(1.0)';
+    if (currentEntityName) {
+        selectGraphEntity(currentEntityName);
+    }
+}
+
+async function loadGraphStats() {
+    const statusEl = document.getElementById('graph-backend-status');
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/knowledge-graph/stats`);
+        if (!response.ok) throw new Error(`Server responded ${response.status}`);
+        const stats = await response.json();
+        document.getElementById('graph-stat-entities').textContent = stats.total_entities;
+        document.getElementById('graph-stat-relationships').textContent = stats.total_relationships;
+        if (statusEl) statusEl.innerHTML = '<span class="text-[10px] font-bold text-green-600 font-display uppercase">● Graph connected</span>';
+    } catch (err) {
+        document.getElementById('graph-stat-entities').textContent = '—';
+        document.getElementById('graph-stat-relationships').textContent = '—';
+        if (statusEl) statusEl.innerHTML = `<span class="text-[10px] font-bold text-error font-display uppercase tooltip" data-tooltip="Could not reach ${API_BASE_URL} or Neo4j">● Graph offline</span>`;
+        console.error('Graph stats fetch failed:', err);
+    }
+}       
                       
 
 
@@ -2149,147 +2273,9 @@ function escapeHTML(str) {
      
                  
     
-        // ================= ASSET EXPLORER =================
-        function selectExplorerAsset(assetId) {
-            // Manage active styles in the tree sidebar
-            document.getElementById('tree-p-7001').className = "flex items-center gap-1.5 py-1 px-2 hover:bg-surface-variant cursor-pointer group rounded-sm text-xs transition-all";
-            document.getElementById('tree-p-7002').className = "flex items-center gap-1.5 py-1 px-2 hover:bg-surface-variant cursor-pointer group rounded-sm text-xs transition-all";
-            document.getElementById('tree-p-7003').className = "flex items-center gap-1.5 py-1 px-2 hover:bg-surface-variant cursor-pointer group rounded-sm text-xs transition-all";
-            
-            const treeEl = document.getElementById('tree-' + assetId.toLowerCase());
-            if (treeEl) {
-                treeEl.className = "flex items-center gap-1.5 py-1 px-2 bg-primary-fixed/40 border border-primary/20 rounded-sm text-xs transition-all";
-            }
+        
 
-            // Update details sidebar panel content based on active asset
-            const title = document.getElementById('details-sidebar-title');
-            const sub = document.getElementById('details-sidebar-subtitle');
-            
-            const vendor = document.getElementById('details-vendor');
-            const model = document.getElementById('details-model');
-            const serial = document.getElementById('details-serial');
-            const install = document.getElementById('details-install');
-            
-            const rul = document.getElementById('details-rul');
-            const bar = document.getElementById('details-rul-bar');
-            const note = document.getElementById('details-health-note');
 
-            // Graph details updating
-            const graphName = document.getElementById('graph-node-name');
-            const graphDesc = document.getElementById('graph-node-desc');
-            const graphTemp = document.getElementById('graph-node-temp');
-            const graphVibe = document.getElementById('graph-node-vibe');
-            const graphBadge = document.getElementById('graph-node-badge');
-
-            if (assetId === 'P-7001') {
-                title.textContent = "Centrifugal Pump P-7001";
-                sub.textContent = "Active Pump Telemetry Specs";
-                vendor.textContent = "Sulzer Pumps Corp";
-                model.textContent = "SLZ-150-STD";
-                serial.textContent = "SN_44290-01";
-                install.textContent = "2020-03-10";
-                
-                rul.textContent = "310 Days";
-                bar.style.width = "90%";
-                note.textContent = "Vibration normal. Standard oil verification logs check completed. Health index is green.";
-
-                graphBadge.textContent = "Asset: P-7001";
-                graphName.textContent = "Centrifugal Pump";
-                graphDesc.textContent = "Secondary Water Line";
-                graphTemp.textContent = "42.1°C";
-                graphVibe.textContent = "1.12mm/s";
-            } else if (assetId === 'P-7002') {
-                title.textContent = "High Pressure Pump P-7002";
-                sub.textContent = "Active Pump Telemetry Specs";
-                vendor.textContent = "FlowServe Industrial Solutions";
-                model.textContent = "FX-200-HP";
-                serial.textContent = "SN_99384-22";
-                install.textContent = "2021-11-14";
-                
-                rul.textContent = "142 Days";
-                bar.style.width = "72%";
-                note.textContent = "Suction lines indicate cavitation triggers. AI models recommend scheduling field inspection within 14 days.";
-
-                graphBadge.textContent = "Asset: P-7002";
-                graphName.textContent = "High Pressure Pump";
-                graphDesc.textContent = "Main Slurry Feed Circuit";
-                graphTemp.textContent = "82.4°C";
-                graphVibe.textContent = "4.2mm/s";
-            } else if (assetId === 'P-7003') {
-                title.textContent = "Standby Pump P-7003";
-                sub.textContent = "Idle Backup Array Specs";
-                vendor.textContent = "FlowServe Industrial Solutions";
-                model.textContent = "FX-200-HP-STBY";
-                serial.textContent = "SN_99384-29";
-                install.textContent = "2021-11-15";
-                
-                rul.textContent = "450 Days";
-                bar.style.width = "98%";
-                note.textContent = "Pump is idle. Auto-switch checks verified okay. Zero mechanical noise registered.";
-
-                graphBadge.textContent = "Asset: P-7003";
-                graphName.textContent = "Standby Backup Pump";
-                graphDesc.textContent = "Main Loop Aux System";
-                graphTemp.textContent = "20.1°C";
-                graphVibe.textContent = "0.01mm/s";
-            }
-        }
-
-        function focusGraphNode(nodeType) {
-            const title = document.getElementById('details-sidebar-title');
-            const sub = document.getElementById('details-sidebar-subtitle');
-            
-            const vendor = document.getElementById('details-vendor');
-            const model = document.getElementById('details-model');
-            const serial = document.getElementById('details-serial');
-            const install = document.getElementById('details-install');
-
-            // Visual active border toggle on graph nodes
-            document.getElementById('graph-node-root').firstElementChild.className = "bg-white border-2 border-primary p-4 shadow-xl w-60 rounded-sm";
-            document.getElementById('graph-node-doc').firstElementChild.className = "bg-white border border-outline-variant p-2 flex items-center gap-2 hover:border-primary shadow-md rounded-sm";
-            document.getElementById('graph-node-reg').firstElementChild.className = "bg-white border border-outline-variant p-2 flex items-center gap-2 hover:border-primary shadow-md rounded-sm";
-            document.getElementById('graph-node-manual').firstElementChild.className = "bg-white border border-outline-variant p-2 flex items-center gap-2 hover:border-primary shadow-md rounded-sm";
-
-            if (nodeType === 'root') {
-                document.getElementById('graph-node-root').firstElementChild.className = "bg-white border-2 border-primary p-4 shadow-xl active-node w-60 rounded-sm";
-                selectExplorerAsset('P-7002');
-            } else if (nodeType === 'doc') {
-                document.getElementById('graph-node-doc').firstElementChild.className = "bg-white border-2 border-primary p-2 flex items-center gap-2 shadow-xl rounded-sm";
-                title.textContent = "Q3 Service Report.pdf";
-                sub.textContent = "Verified Maintenance Document Node";
-                vendor.textContent = "Lead Inspector J.S.";
-                model.textContent = "PDF-55001-A";
-                serial.textContent = "DOC-7728-11";
-                install.textContent = "2025-09-30";
-            } else if (nodeType === 'reg') {
-                document.getElementById('graph-node-reg').firstElementChild.className = "bg-white border-2 border-primary p-2 flex items-center gap-2 shadow-xl rounded-sm";
-                title.textContent = "ISO 2858 Compliance Standard";
-                sub.textContent = "Regulatory Directive Node";
-                vendor.textContent = "ISO Standardization Org";
-                model.textContent = "ISO-2858:2023";
-                serial.textContent = "REG-9918-B";
-                install.textContent = "2023-01-01";
-            } else if (nodeType === 'manual') {
-                document.getElementById('graph-node-manual').firstElementChild.className = "bg-white border-2 border-primary p-2 flex items-center gap-2 shadow-xl rounded-sm";
-                title.textContent = "Vol-B: Hydraulics Operations";
-                sub.textContent = "Technical OEM Reference Manual Node";
-                vendor.textContent = "FlowServe Publications";
-                model.textContent = "OEM-MAN-V4";
-                serial.textContent = "MAN-HP-012";
-                install.textContent = "2021-08-12";
-            }
-        }
-
-        function zoomExplorerCanvas(amount) {
-            scaleExplorer = Math.min(Math.max(scaleExplorer + amount, 0.7), 1.3);
-            document.getElementById('explorer-nodes-canvas').style.transform = `scale(${scaleExplorer})`;
-        }
-
-        function resetExplorerCanvas() {
-            scaleExplorer = 1.0;
-            document.getElementById('explorer-nodes-canvas').style.transform = 'scale(1.0)';
-            focusGraphNode('root');
-        }
 
 
         // ================= MAINTENANCE RCA =================

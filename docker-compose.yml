@@ -1,0 +1,25 @@
+# Local Neo4j instance for the Knowledge Graph Agent (see
+# backend/app/services/knowledge_graph_service.py). Community Edition —
+# no license required.
+#
+# Start:  docker compose up -d
+# Stop:   docker compose down
+# Browser UI: http://localhost:7474  (login: neo4j / indusintel123)
+version: "3.8"
+
+services:
+  neo4j:
+    image: neo4j:5.24-community
+    container_name: indusintel-neo4j
+    ports:
+      - "7474:7474"   # Neo4j Browser (HTTP)
+      - "7687:7687"   # Bolt protocol (used by the backend's neo4j driver)
+    environment:
+      - NEO4J_AUTH=neo4j/indusintel123
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+
+volumes:
+  neo4j_data:
+  neo4j_logs:

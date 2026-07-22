@@ -75,11 +75,18 @@ class Settings(BaseSettings):
     # Ollama serves a local REST API by default at this URL — no API key needed.
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:7b"
-    
 
     # -- Embeddings (local, free — no API key needed) -------------------------
     # sentence-transformers downloads this model once (~80MB) on first use.
     embedding_model_name: str = "all-MiniLM-L6-v2"
+
+    # -- Knowledge Graph (Neo4j) ------------------------------------------------
+    # Run via the docker-compose.yml at the project root:
+    #   docker compose up -d
+    # Defaults below match that compose file's NEO4J_AUTH out of the box.
+    neo4j_uri: str = "bolt://localhost:7687"
+    neo4j_user: str = "neo4j"
+    neo4j_password: str = "indusintel123"
 
     # -- Server ----------------------------------------------------------------
     api_host: str = "0.0.0.0"
