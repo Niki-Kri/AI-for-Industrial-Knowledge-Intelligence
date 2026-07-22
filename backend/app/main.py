@@ -123,3 +123,17 @@ def shutdown_event() -> None:
     """Closes the Neo4j driver connection pool cleanly, if the Knowledge
     Graph service was ever initialized during this run."""
     close_knowledge_graph_service()
+    
+    
+    from app.routers import knowledge_graph
+app.include_router(knowledge_graph.router, prefix="/api/knowledge-graph", tags=["Knowledge Graph"])
+
+from app.routers import rca
+app.include_router(rca.router, prefix="/api/rca", tags=["RCA"])
+
+# Still to come, added the same way as above once each is built:
+#
+#   from app.routers import assets
+#   app.include_router(assets.router, prefix="/api/assets", tags=["Assets"])
+#
+# Left commented out until this file exists, so this file runs standalone today.
